@@ -1,0 +1,14 @@
+{
+  "name": "martllm-mcp-local",
+  "version": "1.0.0",
+  "description": "Local MCP server for MartLLM: lists and prices image, video, music and audio models and runs a generation inside a quoted dollar ceiling. Talks to the MartLLM REST API directly, so nothing is proxied.",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "martllm-mcp-local": "src/index.mjs" },
+  "files": ["src", "README.md", "LICENSE"],
+  "engines": { "node": ">=18" },
+  "keywords": ["mcp", "model-context-protocol", "martllm", "image-generation", "video-generation"],
+  "repository": { "type": "git", "url": "https://github.com/AL-Global-Org/martllm-mcp-local.git" },
+  "homepage": "https://martllm.com/docs/mcp",
+  "scripts": { "start": "node src/index.mjs", "test": "node --test" }
+}
