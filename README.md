@@ -6,8 +6,9 @@ hosted MCP endpoint: `list_models`, `get_model` and `quote` are plain HTTP reque
 is a priced generation call.
 
 The point of the pair is the price. `quote` returns `cost_usd` and `max_cost_usd` for the call
-before it runs, and `max_cost_usd` is a ceiling the call cannot bill above, so a media job is not a
-guess.
+before it runs. `cost_usd` is the price at the offer quoted now and `max_cost_usd` is the amount
+that would be held for it. Send that number back and the call is refused rather than billed above
+it, so a media job is not a guess.
 
 ## Run it
 
@@ -42,8 +43,8 @@ Node 18 or newer. No install step, no build.
 |---|---|---|
 | `list_models` | no | Lists models for one output modality (image, video, music, audio) with the cheapest offer price on each. |
 | `get_model` | no | One model by id: modalities, offers, prices. |
-| `quote` | yes | Prices a call and returns `cost_usd` plus `max_cost_usd`. Media only. |
-| `generate` | yes | Runs the generation. For speech the audio file is saved under `~/.martllm/output/` and its path returned. |
+| `quote` | yes | Prices a call and returns `cost_usd` plus the hold, `max_cost_usd`. Media only. |
+| `generate` | yes | Runs the generation, refusing above `max_cost_usd`. For speech the audio file is saved under `~/.martllm/output/` and its path returned. |
 
 `list_models` and `get_model` work before any key exists, so a catalogue can be browsed first.
 

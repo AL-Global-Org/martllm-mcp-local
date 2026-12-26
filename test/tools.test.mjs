@@ -44,6 +44,21 @@ test('quote sends the key and maps prompt to input', async () => {
   assert.equal(sent.auth, 'Bearer k');
 });
 
+test('generate sends the hold back as the API max_cost, which is the enforcer', async () => {
+  let sent;
+  stub((url, init) => { sent = JSON.parse(init.body); return json({ ok: true }); });
+  await byName.get('generate').run({ model: 'm', prompt: 'x', modality: 'image', max_cost_usd: 0.02 });
+  assert.equal(sent.max_cost, 0.02);
+  assert.equal('max_cost_usd' in sent, false, 'max_cost_usd is the hold, not the field the API caps on');
+});
+
+test('generate omits max_cost when no ceiling is given', async () => {
+  let sent;
+  stub((url, init) => { sent = JSON.parse(init.body); return json({ ok: true }); });
+  await byName.get('generate').run({ model: 'm', prompt: 'x', modality: 'image' });
+  assert.equal('max_cost' in sent, false);
+});
+
 test('generate uses the audio path and the input field', async () => {
   let sent;
   stub((url, init) => { sent = { url, body: JSON.parse(init.body) }; return json({ ok: true }); });

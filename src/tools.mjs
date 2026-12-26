@@ -51,7 +51,7 @@ export const TOOLS = [
   },
   {
     name: 'quote',
-    description: 'Price one generation before running it. Returns cost_usd and max_cost_usd, the ceiling a call cannot bill above. Media models only; a chat model is refused. Needs MARTLLM_API_KEY, which is why the key should be set even for catalogue work.',
+    description: 'Price one generation before running it. Returns cost_usd and max_cost_usd, the amount held for the call. Media models only; a chat model is refused. Needs MARTLLM_API_KEY, which is why the key should be set even for catalogue work.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -75,7 +75,7 @@ export const TOOLS = [
         model: { type: 'string' },
         prompt: { type: 'string' },
         modality: { ...modalityArg, description: 'Which endpoint to call.' },
-        max_cost_usd: { type: 'number', description: 'Ceiling for this call. Taken from quote.' },
+        max_cost_usd: { type: 'number', description: 'The price you will not go above, from quote. Sent as the API `max_cost`, which refuses a request that could cost more.' },
         duration_seconds: { type: 'integer', description: 'Video only.' },
         size: { type: 'string', description: 'Image only.' },
       },
@@ -85,7 +85,12 @@ export const TOOLS = [
       const path = { image: '/v1/images/generations', video: '/v1/videos', music: '/v1/music/generations', audio: '/v1/audio/speech' }[modality];
       if (!path) throw new Error(`Unknown modality "${modality}". Use one of ${MEDIA.join(', ')}.`);
       // Speech takes "input", everything else "prompt".
-      const body = modality === 'audio' ? { ...args, input: prompt } : { ...args, prompt };
+      // The API's enforcer is `max_cost`; `max_cost_usd` is the hold that comes back
+      // from quote and that a caller naturally pastes in, so accept that name too.
+      const { max_cost_usd: ceiling, max_cost: cost, ...rest } = args;
+      const cap = cost ?? ceiling;
+      const shaped = modality === 'audio' ? { ...rest, input: prompt } : { ...rest, prompt };
+      const body = cap == null ? shaped : { ...shaped, max_cost: cap };
       const out = await generate(path, body);
       // Speech returns the file. Hand the caller a path, not 40,000 numbers.
       if (out?.bytes) {
