@@ -13,10 +13,10 @@ it, so a media job is not a guess.
 ## Run it
 
 ```bash
-npx martllm-mcp-local
+npx -y github:AL-Global-Org/martllm-mcp-local
 ```
 
-Node 18 or newer. No install step, no build.
+Node 18 or newer. npx fetches this repository from GitHub and runs it: no install step, no build. The package is not on npm, so the bare name `martllm-mcp-local` does not resolve there.
 
 | Variable | Meaning |
 |---|---|
@@ -30,7 +30,7 @@ Node 18 or newer. No install step, no build.
   "mcpServers": {
     "martllm": {
       "command": "npx",
-      "args": ["-y", "martllm-mcp-local"],
+      "args": ["-y", "github:AL-Global-Org/martllm-mcp-local"],
       "env": { "MARTLLM_API_KEY": "<your key>" }
     }
   }
@@ -63,7 +63,7 @@ Node 18 or newer. No install step, no build.
 npm test
 ```
 
-Nine tests, no network: `fetch` is stubbed.
+Eleven tests, no network: `fetch` is stubbed.
 
 ## Licence
 
